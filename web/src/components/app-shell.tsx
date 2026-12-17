@@ -125,6 +125,7 @@ export function AppShell({ detect }: { detect: ReactNode }) {
   const links = [
     { to: '/', label: t('app.detect'), end: true },
     { to: '/library', label: t('app.library'), end: false },
+    { to: '/reports', label: '报告中心', end: false },
   ]
 
   function navigatePage(event: MouseEvent<HTMLAnchorElement>, to: string) {

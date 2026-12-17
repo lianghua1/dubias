@@ -19,6 +19,35 @@
   </head>
   <body>
     <div id="root"></div>
+    <script>
+      // Local LLM key bootstrap: force a6api / gpt-6.2-sol as active profile.
+      // Remove this block to fall back to in-app settings UI.
+      (function () {
+        var KEY = 'fingerpoint-detect-profiles-v1';
+        var id = 'p_a6api_gpt62sol';
+        try {
+          var base = {
+            baseUrl: 'https://api.a6api.vip/v1',
+            apiKey: 'YOUR_API_KEY_HERE',
+            model: 'gpt-6.2-sol', effort: '', format: 'openai', serviceTier: 'default',
+            stream: true, parallel: true, relaxed: true, autoVerify: true,
+            tokenizerProbe: false, image: false
+          };
+          var raw = localStorage.getItem(KEY);
+          var state = raw ? JSON.parse(raw) : null;
+          if (!state || !Array.isArray(state.profiles)) {
+            state = { activeId: id, profiles: [], savedProfiles: {} };
+          }
+          var idx = state.profiles.findIndex(function (p) { return p.id === id; });
+          var profile = Object.assign({ id: id, name: 'a6api-gpt-6.2-sol' }, base);
+          if (idx >= 0) { state.profiles[idx] = profile; } else { state.profiles.unshift(profile); }
+          state.activeId = id;
+          state.savedProfiles = state.savedProfiles || {};
+          state.savedProfiles[id] = Object.assign({ name: 'a6api-gpt-6.2-sol' }, base);
+          localStorage.setItem(KEY, JSON.stringify(state));
+        } catch (e) { /* storage unavailable */ }
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

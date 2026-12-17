@@ -10,6 +10,7 @@ import DetectRoute from '@/routes/detect'
 // 参考库页面不在首屏，按需加载。
 const LibraryRoute = lazy(() => import('@/routes/library'))
 const LibraryModelRoute = lazy(() => import('@/routes/library-model'))
+const ReportsRoute = lazy(() => import('@/routes/reports'))
 
 function NotFound() {
   const { t } = useI18n()
@@ -33,6 +34,7 @@ export default function App() {
                   <Route index element={null} />
                   <Route path="/library" element={<LibraryRoute />} />
                   <Route path="/library/:modelId" element={<LibraryModelRoute />} />
+                  <Route path="/reports" element={<ReportsRoute />} />
                   <Route path="*" element={<NotFound />} />
                 </Route>
               </Routes>

@@ -365,6 +365,35 @@ export default function DetectRoute() {
     client.exportAnalysis(analysis, probe)
   }
 
+  /** Save an API-mode result into the local 报告中心 so the scanner picks it up on next refresh. */
+  async function saveReport() {
+    if (!result) return
+    const model = resultModel?.trim() || config.model.trim() || 'unknown'
+    const top = result.results[0]
+    const payload = {
+      title: `dubias 自动检测 · ${model}`,
+      model,
+      claimed_model: config.model.trim(),
+      endpoint: config.baseUrl.trim(),
+      verdict: result.decision,
+      score: top?.probability != null ? Math.round(top.probability * 100) : undefined,
+      generated_at: new Date().toISOString(),
+      mode,
+      analysis: result,
+    }
+    const filename = `自动检测-${new Date().toISOString().replace(/[:.]/g, '-')}.json`
+    try {
+      const res = await fetch('/api/reports/save', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category: '01-fingerprint', project: 'dubias', filename, content: payload }),
+      })
+      if (!res.ok) throw new Error(`保存失败 (${res.status})`)
+      const saved = await res.json() as { file: string }
+      toast.success(`已存入报告中心：${saved.file}`)
+    } catch (e) { toast.error((e as Error).message) }
+  }
+
   async function copyCliCommand() {
     try {
       await navigator.clipboard.writeText(cliCommand)
@@ -529,7 +558,10 @@ export default function DetectRoute() {
               {stopProbe}
               {result && <DropdownMenu>
                 <DropdownMenuTrigger render={<Button variant="ghost" size="icon-lg" aria-label={t('detect.more')} />}><MoreVertical /></DropdownMenuTrigger>
-                <DropdownMenuContent align="end"><DropdownMenuGroup><DropdownMenuItem onClick={() => exportJson(result)}>{t('detect.exportJson')}</DropdownMenuItem></DropdownMenuGroup></DropdownMenuContent>
+                <DropdownMenuContent align="end"><DropdownMenuGroup>
+                  <DropdownMenuItem onClick={() => exportJson(result)}>{t('detect.exportJson')}</DropdownMenuItem>
+                  {mode === 'api' && <DropdownMenuItem onClick={() => void saveReport()}>存入报告中心</DropdownMenuItem>}
+                </DropdownMenuGroup></DropdownMenuContent>
               </DropdownMenu>}
               {result && result.results.length > 0 && <Button variant="outline" className="h-9" onClick={saveImage}>{t('detect.saveImage')}</Button>}
               <Button className="h-9" onClick={restartAfterResult}>{t('detect.restart')}</Button>
